@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriAI Resilia - Real-Time AI Farmer Advisory & Climate Intelligence</title>
+  <meta name="description" content="AI-Powered Agricultural Advisory Platform translating raw field conditions into instant crop advisories, live Mandi rates (₹ INR / $ USD), and climate spray windows.">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Three.js for 3D Opening Animation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 3D Opening Animation Overlay Screen -->
+  <div id="intro-screen">
+    <canvas id="canvas-3d"></canvas>
+    <div class="intro-content">
+      <div class="intro-badge">
+        <i class="fa-solid fa-microchip"></i> <span data-i18n="badge_ai">AI Climate & Crop Intelligence</span>
+      </div>
+      <h1 class="intro-title" data-i18n="intro_title">AgriAI Resilia</h1>
+      <p class="intro-subtitle" data-i18n="intro_subtitle">
+        Bridging raw field conditions and real-time expert agronomic advisories. Instant crop disease scan, live Mandi crop prices (₹ INR / $ USD), and smart spray window safety.
+      </p>
+      <button class="btn-launch" id="btn-launch-app">
+        <span data-i18n="btn_enter">Enter Advisory Platform</span> <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Header / Navigation Bar -->
+  <header class="app-header">
+    <div class="brand-container">
+      <div class="brand-logo">
+        <i class="fa-solid fa-seedling"></i>
+      </div>
+      <div class="brand-text">
+        <h1>AgriAI <span>Resilia</span></h1>
+        <div class="brand-tag"><i class="fa-solid fa-shield-halved"></i> <span data-i18n="tagline">Climate-Smart Farmer Bridge</span></div>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <!-- Theme Switcher -->
+      <select id="theme-select" class="select-pill" title="Select Color Theme">
+        <option value="sapphire">💙 Sapphire Cyber</option>
+        <option value="emerald">🌿 Forest Emerald</option>
+        <option value="solar">☀️ Solar Harvest</option>
+        <option value="violet">💜 Neon Violet</option>
+      </select>
+
+      <!-- Language Selector -->
+      <select id="lang-select" class="select-pill" title="Select Language">
+        <option value="en">🌐 English</option>
+        <option value="te">తెలుగు (Telugu)</option>
+        <option value="hi">हिंदी (Hindi)</option>
+        <option value="mr">मराठी (Marathi)</option>
+        <option value="ta">தமிழ் (Tamil)</option>
+        <option value="kn">కన్నడ (Kannada)</option>
+        <option value="gu">ગુજરાતી (Gujarati)</option>
+        <option value="bn">বাংলা (Bengali)</option>
+        <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+      </select>
+
+      <!-- Currency Switcher (INR / USD) -->
+      <div class="currency-toggle" title="Switch Currency Unit">
+        <button class="currency-btn active" id="btn-inr">₹ INR</button>
+        <button class="currency-btn" id="btn-usd">$ USD</button>
+      </div>
+
+      <!-- Voice Speech Reader Button -->
+      <button class="btn-pill" id="btn-audio-read" title="Listen to advisory via Voice">
+        <i class="fa-solid fa-volume-high"></i> <span data-i18n="btn_listen">Listen</span>
+      </button>
+
+      <!-- AI Farmer Settings Button -->
+      <button class="btn-pill" id="btn-open-settings" title="Farmer AI Settings">
+        <i class="fa-solid fa-sliders"></i> <span data-i18n="btn_settings">Settings</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-wrapper">
+
+    <!-- Live GPS Location Banner -->
+    <div class="location-banner">
+      <div class="location-info">
+        <div class="location-icon">
+          <i class="fa-solid fa-location-crosshairs"></i>
+        </div>
+        <div class="location-details">
+          <h2 id="location-name" data-i18n="loc_detecting">Detecting GPS Field Location...</h2>
+          <p id="location-coords">Latitude: --.---- | Longitude: --.----</p>
+        </div>
+      </div>
+      <button class="btn-pill" id="btn-refresh-gps">
+        <i class="fa-solid fa-rotate"></i> <span data-i18n="btn_refresh_loc">Refresh GPS</span>
+      </button>
+    </div>
+
+    <!-- Top Grid: AI Leaf Scanner & Live Weather Advisory -->
+    <div class="grid-top">
+
+      <!-- AI Leaf Disease Diagnostics & Search Card -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-camera"></i>
+            <span data-i18n="card_scan_title">AI Leaf Scanner & Disease Search</span>
+          </div>
+          <span class="intro-badge" style="margin:0; font-size:0.75rem;"><i class="fa-solid fa-bolt"></i> Real-Time Vision</span>
+        </div>
+
+        <!-- Disease / Crop Text Search Bar -->
+        <div style="margin-bottom:1rem; position:relative;">
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass-chart"></i>
+            <input type="text" id="disease-search-input" placeholder="Search disease or crop (e.g. Wheat rust, Tomato early blight, Paddy blast)..." onkeyup="app.searchCropDisease()">
+          </div>
+        </div>
+
+        <!-- Image Drag & Drop Area -->
+        <div class="upload-dropzone" id="dropzone">
+          <div class="upload-icon">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+          </div>
+          <h3 data-i18n="upload_prompt">Drop diseased crop leaf photo here or click to scan</h3>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.35rem;" data-i18n="upload_sub">Supports JPG, PNG, WEBP photos from mobile camera</p>
+          <input type="file" id="file-input" accept="image/*" style="display:none;">
+
+          <!-- Sample Photo Quick-Chips -->
+          <div class="sample-chips" onclick="event.stopPropagation();">
+            <span style="font-size:0.78rem; color:var(--text-dim);"><i class="fa-solid fa-flask"></i> Quick Samples:</span>
+            <button class="sample-chip" onclick="app.loadSample('tomato')">🍅 Tomato Blight</button>
+            <button class="sample-chip" onclick="app.loadSample('cotton')">🌿 Cotton Curl Virus</button>
+            <button class="sample-chip" onclick="app.loadSample('wheat')">🌾 Wheat Rust</button>
+            <button class="sample-chip" onclick="app.loadSample('rice')">🌱 Rice Blast</button>
+            <button class="sample-chip" onclick="app.loadSample('healthy')">✅ Healthy Maize</button>
+          </div>
+        </div>
+
+        <!-- Leaf Preview Container -->
+        <div class="preview-container" id="preview-box">
+          <img id="preview-img" class="preview-img" src="" alt="Crop Leaf Preview">
+          <div class="scanner-overlay"></div>
+        </div>
+
+        <!-- Diagnosis Result Card -->
+        <div class="diagnosis-result" id="diagnosis-card">
+          <div class="disease-head">
+            <div>
+              <div class="disease-name" id="diag-disease">Tomato Early Blight</div>
+              <p style="font-size:0.82rem; color:var(--text-muted);" id="diag-crop">Crop: Solanum lycopersicum</p>
+            </div>
+            <span class="severity-badge high" id="diag-severity">High Risk (89%)</span>
+          </div>
+
+          <p style="font-size:0.88rem; color:var(--text-main); margin-bottom:0.75rem;" id="diag-desc">
+            Alternaria solani fungal infection detected. Concentric ring dark spots visible on lower leaves.
+          </p>
+
+          <div class="treatment-grid">
+            <div class="treatment-box">
+              <h4><i class="fa-solid fa-leaf"></i> Organic Remedy</h4>
+              <p id="diag-organic">Spray Neem Oil solution (5ml/L water) or Copper Fungicide early morning.</p>
+            </div>
+            <div class="treatment-box">
+              <h4><i class="fa-solid fa-vial"></i> Chemical Treatment</h4>
+              <p id="diag-chemical">Mancozeb 75% WP @ 2g/L or Azoxystrobin 23% SC @ 1ml/L.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMART FARM ALERT CENTER CARD -->
+      <div class="card alert-center-card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-shield-cat"></i>
+            <span data-i18n="alert_center_title">🌾 SMART FARM ALERT CENTER</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <button class="btn-pill btn-listen-alert" id="btn-listen-alert" title="Listen to Warning Voice Alert" onclick="app.speakPrimaryAlert()">
+              <i class="fa-solid fa-volume-high"></i> <span data-i18n="btn_listen_alert">Listen Warning</span>
+            </button>
+            <span style="font-size:0.78rem; color:var(--accent-gold); font-weight:700;" id="weather-update-time">Updated Just Now</span>
+          </div>
+        </div>
+
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem;" data-i18n="alert_center_sub">
+          AI-powered recommendations based on your current weather and farm conditions
+        </p>
+
+        <!-- Main Dynamic Overall Status Banner -->
+        <div class="alert-status-banner safe" id="alert-status-banner">
+          <div class="status-indicator-dot"></div>
+          <div class="status-info">
+            <h3 id="status-title" data-i18n="status_safe_title">🟢 FARM CONDITIONS LOOK GOOD</h3>
+            <p id="status-desc" data-i18n="status_safe_desc">Weather signals indicate stable field conditions. Proceed with regular crop monitoring.</p>
+          </div>
+        </div>
+
+        <!-- "What Should I Do Now?" Priority Action Card -->
+        <div class="action-now-card" id="action-now-card">
+          <div class="action-now-header">
+            <i class="fa-solid fa-user-ninja"></i>
+            <span data-i18n="action_now_header">👨‍🌾 WHAT SHOULD I DO NOW?</span>
+          </div>
+          <div class="action-now-body" id="action-now-text" data-i18n="action_now_default">
+            🌱 Conditions are suitable for field inspection and routine crop maintenance.
+          </div>
+        </div>
+
+        <!-- Weather Metrics Readout -->
+        <div class="weather-metrics" style="margin-top:1.2rem;">
+          <div class="metric-card">
+            <div class="metric-lbl"><i class="fa-solid fa-temperature-half"></i> Temp</div>
+            <div class="metric-val" id="wx-temp">29.4°C</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);" id="wx-temp-sub">Optimal: 22-32°C</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-lbl"><i class="fa-solid fa-droplet"></i> Humidity</div>
+            <div class="metric-val" id="wx-humidity">68%</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);" id="wx-hum-sub">Fungal Alert</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-lbl"><i class="fa-solid fa-wind"></i> Wind Speed</div>
+            <div class="metric-val" id="wx-wind">12.8 km/h</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);" id="wx-wind-sub">Low Drift</div>
+          </div>
+
+          <div class="metric-card">
+            <div class="metric-lbl"><i class="fa-solid fa-cloud-showers-heavy"></i> Rain Forecast</div>
+            <div class="metric-val" id="wx-rain">15%</div>
+            <div style="font-size:0.72rem; color:var(--text-muted);" id="wx-rain-sub">Next 24h</div>
+          </div>
+        </div>
+
+        <!-- Forecast Risk Indicators (Progress Bars) -->
+        <div class="risk-indicators-box" style="margin-top:1.25rem;">
+          <h4 style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;" data-i18n="risk_indicators_title">
+            <i class="fa-solid fa-chart-simple"></i> Climate Risk Indicators
+          </h4>
+          <div class="risk-grid">
+            <div class="risk-item">
+              <div class="risk-meta">
+                <span>🌧️ <span data-i18n="risk_rain">Rain Risk</span></span>
+                <span id="risk-rain-val">15% LOW</span>
+              </div>
+              <div class="risk-bar-bg"><div class="risk-bar-fill low" id="risk-rain-bar" style="width:15%;"></div></div>
+            </div>
+
+            <div class="risk-item">
+              <div class="risk-meta">
+                <span>💨 <span data-i18n="risk_wind">Wind Risk</span></span>
+                <span id="risk-wind-val">25% LOW</span>
+              </div>
+              <div class="risk-bar-bg"><div class="risk-bar-fill low" id="risk-wind-bar" style="width:25%;"></div></div>
+            </div>
+
+            <div class="risk-item">
+              <div class="risk-meta">
+                <span>🌡️ <span data-i18n="risk_heat">Heat Risk</span></span>
+                <span id="risk-heat-val">40% MEDIUM</span>
+              </div>
+              <div class="risk-bar-bg"><div class="risk-bar-fill med" id="risk-heat-bar" style="width:40%;"></div></div>
+            </div>
+
+            <div class="risk-item">
+              <div class="risk-meta">
+                <span>💧 <span data-i18n="risk_moisture">Moisture Risk</span></span>
+                <span id="risk-moisture-val">68% HIGH</span>
+              </div>
+              <div class="risk-bar-bg"><div class="risk-bar-fill high" id="risk-moisture-bar" style="width:68%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Prioritized Alert Feed -->
+        <div class="alert-feed-section" style="margin-top:1.4rem;">
+          <h4 style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;" data-i18n="active_alerts_title">
+            <i class="fa-solid fa-bell"></i> Active Agricultural Warnings & Advisories
+          </h4>
+          <div class="alert-feed-list" id="alert-feed-list">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Safe Spray Window Advisory (Connected) -->
+        <div class="spray-window-box" id="spray-box" style="margin-top:1.4rem;">
+          <div class="spray-status">
+            <div class="spray-dot" id="spray-dot"></div>
+            <div class="spray-text" id="spray-headline" data-i18n="spray_safe_title">SAFE TO SPRAY NOW</div>
+          </div>
+          <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.5;" id="spray-detail" data-i18n="spray_safe_desc">
+            Wind speed is under 15 km/h and rain probability is low. Optimal time for foliar fertilizer or pesticide application is between 6:00 AM - 10:00 AM.
+          </p>
+        </div>
+
+        <!-- 24-Hour Farm Action Timeline -->
+        <div class="timeline-24h-section" style="margin-top:1.4rem;">
+          <h4 style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.75rem;" data-i18n="timeline_title">
+            ⏱️ NEXT 24 HOURS FARM ACTION TIMELINE
+          </h4>
+          <div class="timeline-grid" id="timeline-24h-grid">
+            <!-- Dynamically Rendered: Morning, Afternoon, Evening, Night -->
+          </div>
+        </div>
+
+        <!-- 5-Day Micro Agronomic Weather Forecast -->
+        <div style="margin-top:1.4rem;">
+          <h4 style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.6rem;" data-i18n="forecast_title">
+            <i class="fa-solid fa-calendar-days"></i> 5-Day Agronomic Outlook
+          </h4>
+          <div id="forecast-row" style="display:grid; grid-template-columns:repeat(5, 1fr); gap:0.5rem; text-align:center;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Recent Alert History Drawer -->
+        <div class="alert-history-container" style="margin-top:1.4rem;">
+          <div class="history-head">
+            <span style="font-size:0.85rem; color:var(--text-muted); font-weight:700;" data-i18n="history_title">📋 RECENT ALERTS HISTORY</span>
+            <button class="btn-clear-history" id="btn-clear-history" onclick="app.clearAlertHistory()" data-i18n="btn_clear_history">Clear History</button>
+          </div>
+          <div class="history-list" id="history-list">
+            <!-- Dynamically populated from localStorage -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section 2: Live Harvested Mandi Rates (₹ INR & $ USD Dual Display) -->
+    <div class="card" style="margin-bottom: 1.8rem;">
+      <div class="section-title">
+        <div class="card-title">
+          <i class="fa-solid fa-chart-line"></i>
+          <span data-i18n="card_rates_title">Live Mandi Crop Market Rates (Harvest Prices)</span>
+        </div>
+
+        <div class="search-input-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="crop-search-input" placeholder="Search crop (e.g. Wheat, Rice, Cotton)..." onkeyup="app.filterCrops()">
+        </div>
+      </div>
+
+      <div class="rates-table-wrapper">
+        <table class="rates-table">
+          <thead>
+            <tr>
+              <th data-i18n="th_crop">Crop Name</th>
+              <th data-i18n="th_variety">Variety / Quality</th>
+              <th data-i18n="th_price_inr">Price (₹ INR / Quintal)</th>
+              <th data-i18n="th_price_usd">Price ($ USD / Metric Ton)</th>
+              <th data-i18n="th_trend">24h Market Trend</th>
+              <th data-i18n="th_advisory">Harvest Action</th>
+            </tr>
+          </thead>
+          <tbody id="mandi-table-body">
+            <!-- Dynamically Rendered -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bottom Grid: Interactive AI Agronomist Chat & Smart Crop Yield Predictor -->
+    <div class="grid-bottom">
+
+      <!-- Interactive AI Agronomist Chatbot -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-robot"></i>
+            <span data-i18n="card_chat_title">AI Agronomist Assistant</span>
+          </div>
+          <span style="font-size:0.75rem; background:rgba(16,185,129,0.15); color:var(--primary-light); padding:0.25rem 0.6rem; border-radius:12px; font-weight:600;">
+            <i class="fa-solid fa-circle" style="font-size:0.5rem; color:var(--primary-emerald);"></i> Connected
+          </span>
+        </div>
+
+        <div class="chat-messages" id="chat-box">
+          <div class="chat-bubble bot" data-i18n="chat_welcome">
+            👋 Namaste! I am your AI Agronomist. Ask me anything about crop diseases, fertilizing schedules, pest management, or expected crop yields for your region!
+          </div>
+        </div>
+
+        <form class="chat-input-bar" id="chat-form" onsubmit="event.preventDefault(); app.sendChatMessage();">
+          <input type="text" id="chat-input" placeholder="Ask AI Agronomist (e.g. 'How much urea for 1 acre rice?')...">
+          <button type="submit" class="btn-send"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+      </div>
+
+      <!-- AI Climate Risk & Crop Yield Simulator -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="fa-solid fa-calculator"></i>
+            <span data-i18n="card_yield_title">AI Climate & Crop Yield Simulator</span>
+          </div>
+          <span style="font-size:0.75rem; color:var(--accent-gold); font-weight:700;"><i class="fa-solid fa-wand-magic-sparkles"></i> Predictive AI</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-bottom:1rem;">
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;" data-i18n="lbl_select_crop">Select Crop</label>
+            <select id="sim-crop" class="select-pill" style="width:100%;">
+              <option value="wheat">🌾 Wheat (Gehun)</option>
+              <option value="rice">🌱 Paddy Rice (Dhan)</option>
+              <option value="cotton">🌿 Cotton (Kapas)</option>
+              <option value="tomato">🍅 Tomato</option>
+              <option value="maize">🌽 Maize (Makka)</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;" data-i18n="lbl_land_size">Farm Land Size (Acres)</label>
+            <input type="number" id="sim-acres" value="2.5" min="0.5" step="0.5" class="select-pill" style="width:100%;">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.85rem; margin-bottom:1rem;">
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;" data-i18n="lbl_soil_type">Soil Type</label>
+            <select id="sim-soil" class="select-pill" style="width:100%;">
+              <option value="black">Black Soil (Regur)</option>
+              <option value="alluvial">Alluvial Soil</option>
+              <option value="red">Red / Loamy Soil</option>
+              <option value="sandy">Sandy Soil</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:0.35rem;" data-i18n="lbl_irrigation">Irrigation Access</label>
+            <select id="sim-water" class="select-pill" style="width:100%;">
+              <option value="drip">Drip Irrigation / Borewell</option>
+              <option value="canal">Canal Water</option>
+              <option value="rain">Rainfed Only</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn-launch" style="width:100%; justify-content:center; padding:0.75rem;" onclick="app.calculateYield()">
+          <i class="fa-solid fa-chart-pie"></i> <span data-i18n="btn_calc_yield">Calculate Projected Yield & Income</span>
+        </button>
+
+        <div id="yield-result" style="display:none; margin-top:1rem; padding:1rem; background:rgba(0,0,0,0.3); border:1px solid var(--border-glass); border-radius:var(--radius-md);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <span style="font-size:0.85rem; color:var(--text-muted);" data-i18n="res_est_yield">Estimated Yield:</span>
+            <span style="font-size:1.1rem; font-weight:800; color:var(--primary-light);" id="res-yield-val">47.5 Quintals</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.85rem; color:var(--text-muted);" data-i18n="res_est_revenue">Projected Gross Income:</span>
+            <span style="font-size:1.1rem; font-weight:800; color:var(--accent-gold);" id="res-revenue-val">₹ 1,08,062 ($ 1,294)</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- AI Farmer Settings Modal -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 style="font-size:1.2rem; font-weight:700;"><i class="fa-solid fa-sliders"></i> <span data-i18n="settings_title">AI Farmer Settings</span></h3>
+        <button class="close-btn" onclick="app.toggleSettings(false)"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong style="display:block; font-size:0.9rem;" data-i18n="set_easy_mode">Simple Advisory Mode</strong>
+          <span style="font-size:0.78rem; color:var(--text-muted);" data-i18n="set_easy_sub">Simplifies agronomic terms for easy reading</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="set-easy" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong style="display:block; font-size:0.9rem;" data-i18n="set_contrast">High Contrast Display</strong>
+          <span style="font-size:0.78rem; color:var(--text-muted);" data-i18n="set_contrast_sub">For clear visibility in bright sunlight outdoor fields</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="set-contrast" onchange="app.toggleHighContrast(this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="setting-row">
+        <div>
+          <strong style="display:block; font-size:0.9rem;" data-i18n="set_audio_alert">Pesticide Spray Alert Sound</strong>
+          <span style="font-size:0.78rem; color:var(--text-muted);" data-i18n="set_audio_sub">Chime audio warning if wind exceeds 15km/h</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="set-sound" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div style="margin-top:1.5rem; text-align:right;">
+        <button class="btn-pill" style="background:var(--primary-emerald); color:#04140d; font-weight:700;" onclick="app.toggleSettings(false)" data-i18n="btn_save_close">
+          Save & Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>🌾 AgriAI Resilia — Empowering Farmer Livelihoods & Global Food Security with AI & Climate Data.</p>
+  </footer>
+
+  <!-- Application Logic JS -->
+  <script src="app.js"></script>
+</body>
+</html>
